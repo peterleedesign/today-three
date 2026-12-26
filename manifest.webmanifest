@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "오늘의 3가지",
+  "short_name": "오늘의 3가지",
+  "description": "컨디션에 맞춰 크기를 바꾸는 오늘의 3가지 습관 — 보통인 날과 컨디션 낮은 날, 오프라인 PWA",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#F6F3EA",
+  "theme_color": "#F6F3EA",
+  "categories": ["productivity", "lifestyle", "health"],
+  "icons": [
+    { "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -1,0 +1,1663 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" id="metaTheme" content="#F6F3EA">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="오늘의 3가지">
+<meta name="description" id="metaDesc" content="컨디션에 맞춰 크기를 바꾸는 오늘의 3가지 습관 — 보통인 날과 컨디션 낮은 날, 오프라인 PWA">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="./icons/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<title>오늘의 3가지</title>
+<style>
+/* ============================================================
+   Today’s Three (오늘의 3가지) — single-file PWA
+   Warm stone light  /  deep charcoal dark
+   Accent: sage #587B60  ·  warm stone #A9865F
+   ============================================================ */
+:root{
+  color-scheme:light;
+  --bg:#E6E2D6;
+  --paper:#F6F3EA;
+  --card:#FFFFFF;
+  --wash:#EFEBDF;
+  --ink:#232A24;
+  --ink-2:#3A453C;
+  --muted:#5F6C63;
+  --faint:#7C877E;
+  --line:#E1DBCC;
+  --line-2:#CEC6B3;
+  --sage:#587B60;
+  --sage-hi:#6D9274;
+  --sage-ink:#3C5C45;
+  --sage-soft:#E3EDE0;
+  --sage-line:#B8D0B3;
+  --stone:#A9865F;
+  --stone-ink:#7B5B38;
+  --stone-soft:#F1E7D8;
+  --stone-line:#DCC9AC;
+  --pri:#587B60;
+  --pri-hi:#608568;
+  --pri-ink:#F7FAF4;
+  --danger:#A63B2C;
+  --danger-line:#E8C2BA;
+  --shadow:0 14px 36px rgba(35,42,36,.10);
+  --shadow-sm:0 2px 10px rgba(35,42,36,.05);
+  /* Reserved space under the footer for a future 320x50 AdMob banner (+ safe area) */
+  --ad-reserve:calc(78px + env(safe-area-inset-bottom, 0px));
+  --radius:22px;
+  --ease:cubic-bezier(.2,.8,.2,1);
+}
+body.dark{
+  color-scheme:dark;
+  --bg:#0E110D;
+  --paper:#171B16;
+  --card:#1F241F;
+  --wash:#262C26;
+  --ink:#ECEFE4;
+  --ink-2:#C7CFC1;
+  --muted:#98A394;
+  --faint:#6F7B6E;
+  --line:#2E362E;
+  --line-2:#434E43;
+  --sage:#8DB391;
+  --sage-hi:#A8CFA9;
+  --sage-ink:#B6DAB4;
+  --sage-soft:#1F2D1F;
+  --sage-line:#3A553C;
+  --stone:#CBA57C;
+  --stone-ink:#E3C29C;
+  --stone-soft:#2D261C;
+  --stone-line:#4F4130;
+  --pri:#8DB391;
+  --pri-hi:#A6CBA8;
+  --pri-ink:#101610;
+  --danger:#FF9D8C;
+  --danger-line:#5D3129;
+  --shadow:0 16px 40px rgba(0,0,0,.4);
+  --shadow-sm:0 2px 10px rgba(0,0,0,.25);
+}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:Inter,"Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Liberation Sans",sans-serif;
+  font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased;
+  word-break:keep-all;overflow-wrap:break-word;
+  font-variant-numeric:tabular-nums lining-nums;
+  font-feature-settings:"tnum" 1;
+}
+body.locked{overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--sage);outline-offset:2px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:-1px;padding:0;border:0}
+
+.app{
+  max-width:960px;margin:0 auto;min-height:100vh;min-height:100dvh;
+  display:flex;flex-direction:column;background:var(--paper);
+  box-shadow:0 22px 70px rgba(20,30,22,.12);
+  padding-bottom:var(--ad-reserve); /* future 320x50 AdMob banner never overlaps the footer */
+}
+
+/* ---------- top bar ---------- */
+.top{
+  position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;
+  height:calc(58px + env(safe-area-inset-top,0px));
+  padding:env(safe-area-inset-top,0px) 18px 0;
+  background:var(--paper);
+  border-bottom:1px solid var(--line);
+}
+@supports (backdrop-filter:blur(6px)){
+  .top{background:color-mix(in srgb,var(--paper) 86%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:850;font-size:16px;letter-spacing:-.02em}
+.brand .mark{width:30px;height:30px;border-radius:9px;display:block}
+.top-actions{display:flex;gap:8px}
+.icon-btn{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);display:grid;place-items:center;background:var(--card);color:var(--ink-2);transition:border-color .15s,background .15s,transform .12s}
+.icon-btn:hover{border-color:var(--line-2);background:var(--wash)}
+.icon-btn:active{transform:scale(.94)}
+.icon-btn svg{width:20px;height:20px}
+#themeBtn .i-sun{display:none}
+body.dark #themeBtn .i-sun{display:block}
+body.dark #themeBtn .i-moon{display:none}
+
+main{flex:1;width:100%;padding:20px 18px 30px}
+@media(min-width:760px){ main{padding:36px 36px 42px} }
+@media(min-width:880px){
+  main{max-width:none}
+  .desk-grid{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:22px;align-items:start}
+}
+
+/* ---------- hero ---------- */
+.eyebrow{display:block;font-size:10.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--sage-ink);margin:0 0 8px}
+.hero{padding:2px 2px 16px}
+.hero-row{display:flex;align-items:flex-end;justify-content:space-between;gap:10px 12px;flex-wrap:wrap}
+.hero h1{margin:0;font-size:clamp(30px,8.2vw,44px);line-height:1.08;letter-spacing:-.035em;font-weight:850}
+.today-meter{display:flex;align-items:center;gap:8px;flex:0 0 auto;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);box-shadow:var(--shadow-sm);margin-bottom:4px}
+.tm-dots{display:flex;gap:4px}
+.tm-d{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--line-2);background:transparent}
+.tm-d.dn{background:var(--sage);border-color:var(--sage)}
+.tm-d.dl{background:var(--sage-soft);border:1.5px dashed var(--sage)}
+.today-meter b{font-size:13px;font-weight:850;letter-spacing:-.01em;white-space:nowrap}
+.hero-sub{margin:11px 0 0;color:var(--muted);font-size:13px;max-width:56ch;line-height:1.55}
+.hero-sub strong{color:var(--ink);font-weight:750}
+
+/* ---------- mode switch ---------- */
+.mode-wrap{margin:0 0 14px}
+.mode-switch{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:16px;background:var(--wash);border:1px solid var(--line)}
+.mode-thumb{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:12px;background:var(--card);border:1.5px solid var(--line);box-shadow:var(--shadow-sm);transition:transform .28s var(--ease),background .25s,border-color .25s}
+.mode-switch[data-mode="normal"] .mode-thumb{background:var(--sage-soft);border-color:var(--sage-line)}
+.mode-switch[data-mode="low"] .mode-thumb{transform:translateX(100%);background:var(--stone-soft);border-color:var(--stone-line)}
+.mode-opt{position:relative;z-index:1;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px;font-weight:750;color:var(--muted);letter-spacing:-.01em;white-space:nowrap;transition:color .2s}
+.mode-opt .mo-ico{width:16px;height:16px;flex:0 0 16px;display:block}
+.mode-opt .mo-ico svg{width:16px;height:16px;display:block}
+.mode-switch[data-mode="normal"] .mode-opt[data-mode="normal"]{color:var(--sage-ink);font-weight:850}
+.mode-switch[data-mode="low"] .mode-opt[data-mode="low"]{color:var(--stone-ink);font-weight:850}
+.mode-hint{margin:8px 2px 0;font-size:12px;color:var(--muted);text-align:center;min-height:18px;line-height:1.45}
+.mode-hint.low{color:var(--stone-ink)}
+@media(max-width:359px){ .mode-opt{font-size:12px;gap:4px} }
+
+/* ---------- done banner ---------- */
+.done-banner{display:flex;align-items:center;gap:11px;border:1px solid var(--sage-line);background:var(--sage-soft);border-radius:16px;padding:11px 13px;margin:0 0 12px;animation:rise .25s var(--ease)}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.db-check{width:34px;height:34px;flex:0 0 34px;border-radius:50%;background:var(--sage);color:var(--pri-ink);display:grid;place-items:center;font-weight:900;font-size:16px}
+.db-text b{display:block;font-size:14px;letter-spacing:-.015em;line-height:1.3}
+.db-text small{display:block;font-size:11.5px;color:var(--muted);line-height:1.4}
+
+/* ---------- habit cards ---------- */
+.cards{display:flex;flex-direction:column;gap:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow-sm);min-width:0}
+.habit-card{padding:13px 14px 15px;transition:background .25s,border-color .25s,box-shadow .25s}
+.hc-top{display:flex;align-items:center;gap:8px;margin-bottom:5px;min-height:24px}
+.hc-no{font-size:10.5px;font-weight:800;letter-spacing:.14em;color:var(--faint)}
+.hc-badge{font-size:10px;font-weight:750;border-radius:999px;padding:3px 8px;line-height:1.1;letter-spacing:.01em;white-space:nowrap}
+.hc-badge.normal{background:var(--sage-soft);color:var(--sage-ink);border:1px solid var(--sage-line)}
+.hc-badge.low{background:var(--stone-soft);color:var(--stone-ink);border:1px dashed var(--stone-line)}
+.hc-edit{margin-left:auto;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;color:var(--muted);border:1px solid transparent;transition:.15s}
+.hc-edit:hover{background:var(--wash);border-color:var(--line);color:var(--ink-2)}
+.hc-edit svg{width:16px;height:16px}
+.hc-main{display:flex;align-items:flex-start;gap:11px}
+.hc-ico{width:44px;height:44px;flex:0 0 44px;border-radius:14px;background:var(--wash);display:grid;place-items:center;font-size:22px;line-height:1;border:1px solid var(--line);margin-top:1px}
+.hc-ico .ico-e{display:block;line-height:1}
+.hc-nonum{font-size:15px;font-weight:850;color:var(--sage-ink)}
+.hc-text{flex:1;min-width:0}
+.hc-title{margin:1px 0 7px;font-size:18px;font-weight:850;letter-spacing:-.025em;line-height:1.25;word-break:keep-all;overflow-wrap:anywhere}
+.hc-target{margin:0;padding:7px 10px 8px;border-radius:12px;background:var(--wash);border:1px solid var(--line);font-size:14.5px;font-weight:750;line-height:1.4;color:var(--ink);letter-spacing:-.01em;word-break:keep-all;overflow-wrap:anywhere;transition:background .25s,border-color .25s}
+.hc-tlabel{display:block;font-size:9.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--sage-ink);margin-bottom:1px}
+.cards[data-mode="low"] .hc-target{background:var(--stone-soft);border:1px dashed var(--stone-line)}
+.cards[data-mode="low"] .hc-tlabel{color:var(--stone-ink)}
+.hc-note{margin:6px 0 0;font-size:12px;color:var(--muted);line-height:1.45;word-break:keep-all;overflow-wrap:anywhere}
+.hc-check{width:52px;height:52px;flex:0 0 52px;border-radius:50%;border:2px solid var(--line-2);background:var(--card);display:grid;place-items:center;color:transparent;transition:transform .12s var(--ease),background .2s,border-color .2s,color .2s;margin-top:1px}
+.hc-check svg{width:24px;height:24px}
+.hc-check:hover{border-color:var(--sage)}
+.hc-check:active{transform:scale(.92)}
+.habit-card.done{background:var(--sage-soft);border-color:var(--sage-line)}
+.habit-card.done .hc-check{background:var(--sage);border-color:var(--sage);color:var(--pri-ink)}
+.habit-card.done .hc-ico{background:var(--card);border-color:var(--sage-line)}
+.habit-card.done .hc-target{background:var(--card);border-style:solid;border-color:var(--sage-line)}
+.habit-card.done .hc-tlabel{color:var(--sage-ink)}
+.habit-card.done.lowdone{background:var(--wash);border:1.5px dashed var(--sage-line)}
+.habit-card.done.lowdone .hc-check{background:var(--card);border:2px dashed var(--sage);color:var(--sage-ink)}
+.habit-card.done.lowdone .hc-target{background:var(--card);border-color:var(--stone-line)}
+.habit-card.done.lowdone .hc-tlabel{color:var(--stone-ink)}
+
+/* ---------- history ---------- */
+.hist-card{margin-top:14px;padding:17px 15px 16px}
+@media(min-width:760px){ .hist-card{padding:20px 20px 19px} }
+.hist-head{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin-bottom:13px}
+.hist-head .eyebrow{margin-bottom:3px;font-size:10px}
+.hist-head h2{margin:0;font-size:19px;letter-spacing:-.025em;font-weight:850;line-height:1.25}
+.streak-pill{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:800;color:var(--sage-ink);background:var(--sage-soft);border:1px solid var(--sage-line);border-radius:999px;padding:5px 10px;white-space:nowrap}
+.hm-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+@media(min-width:440px){ .hm-grid{grid-template-columns:repeat(10,minmax(0,1fr))} }
+.hm-cell{position:relative;aspect-ratio:1 / 1;min-height:42px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);display:flex;flex-direction:column;justify-content:space-between;padding:5px 6px 6px;transition:border-color .15s,background .15s,transform .12s var(--ease);min-width:0}
+.hm-cell:hover{border-color:var(--sage)}
+.hm-cell:active{transform:scale(.95)}
+.hm-n{font-size:10.5px;font-weight:750;color:var(--muted);line-height:1;text-align:left}
+.hm-dots{display:flex;gap:3px;justify-content:center;align-items:center}
+.hm-d{width:6px;height:6px;border-radius:50%;border:1.5px solid var(--line-2);background:transparent;display:block;flex:0 0 6px}
+.hm-d.dn{background:var(--sage);border-color:var(--sage)}
+.hm-d.dl{background:var(--sage-soft);border:1.5px dashed var(--sage)}
+.hm-cell.full{background:var(--sage);border-color:var(--sage)}
+.hm-cell.full .hm-n{color:var(--pri-ink);opacity:.9}
+.hm-cell.full .hm-d{border-color:var(--pri-ink)}
+.hm-cell.full .hm-d.dn{background:var(--pri-ink);border-color:var(--pri-ink)}
+.hm-cell.full .hm-d.dl{background:transparent;border:1.5px dashed var(--pri-ink)}
+.hm-cell.full .hm-d.d0{border-color:var(--pri-ink);opacity:.45}
+.hm-cell.low{background:var(--sage-soft);border:1.5px dashed var(--sage)}
+.hm-cell.low .hm-n{color:var(--sage-ink)}
+.hm-cell.part{background:var(--card);border-color:var(--line-2)}
+.hm-cell.none{background:var(--wash);border-color:var(--line)}
+.hm-cell.none .hm-n{color:var(--faint)}
+.hm-cell.today{box-shadow:0 0 0 3px color-mix(in srgb,var(--sage) 32%,transparent)}
+.hm-legend{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:11px;font-size:10.5px;color:var(--muted)}
+.hm-legend span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.lg{width:12px;height:12px;border-radius:4px;display:inline-block;border:1.5px solid var(--line);flex:0 0 12px}
+.lg.full{background:var(--sage);border-color:var(--sage)}
+.lg.low{background:var(--sage-soft);border:1.5px dashed var(--sage)}
+.lg.part{background:var(--card);border-color:var(--line-2)}
+.lg.none{background:var(--wash);border-color:var(--line)}
+.stat4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-top:13px}
+@media(max-width:359px){ .stat4{grid-template-columns:repeat(2,minmax(0,1fr))} }
+.st{background:var(--wash);border:1px solid var(--line);border-radius:12px;padding:9px 8px 8px;min-width:0}
+.st small{display:block;font-size:9.5px;color:var(--muted);font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:4px;letter-spacing:0}
+.st b{font-size:18px;font-weight:850;letter-spacing:-.02em;line-height:1;display:flex;align-items:baseline;gap:1px}
+.st b em{font-size:10px;font-weight:650;font-style:normal;color:var(--faint);margin-left:1px}
+.hist-hint{margin:11px 0 0;font-size:11px;color:var(--muted);line-height:1.5}
+
+.fineprint{margin:18px 2px 0;font-size:11px;color:var(--muted);line-height:1.6}
+
+/* ---------- footer ---------- */
+.footer{border-top:1px solid var(--line);padding:15px 18px 17px;display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:11px;color:var(--faint)}
+.footer-left{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.footer-ver{color:var(--faint)}
+.lang-toggle{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:999px;background:var(--card);padding:7px 11px;font-size:11px;font-weight:750;letter-spacing:.04em;line-height:1;color:var(--muted);flex:0 0 auto}
+.lang-toggle:hover{border-color:var(--line-2)}
+.lang-toggle .sep{color:var(--faint);font-weight:400}
+.lang-toggle [data-lang]{font-weight:750;color:var(--faint)}
+.lang-toggle [data-lang].on{color:var(--ink);font-weight:850}
+
+/* ---------- buttons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:48px;padding:0 18px;border-radius:14px;font-weight:800;font-size:14px;letter-spacing:-.01em;transition:transform .12s var(--ease),filter .15s,background .15s;white-space:nowrap}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:linear-gradient(180deg,var(--pri-hi),var(--pri));color:var(--pri-ink);box-shadow:0 6px 16px rgba(60,92,69,.26)}
+.btn.primary:hover{filter:brightness(1.04)}
+.btn.ghost{background:var(--card);border:1px solid var(--line-2);color:var(--ink-2)}
+.btn.ghost:hover{background:var(--wash)}
+.btn.sm{height:38px;padding:0 13px;font-size:12.5px;border-radius:11px}
+.btn.wide{width:100%}
+.link-btn{border:0;background:none;color:var(--sage-ink);font-size:12.5px;font-weight:750;padding:8px 6px;border-radius:8px;white-space:nowrap}
+.link-btn:hover{text-decoration:underline}
+
+/* ---------- modals ---------- */
+.modal-back{position:fixed;inset:0;z-index:100;background:rgba(10,14,10,.6);display:none;align-items:center;justify-content:center;padding:20px;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.modal-back.open{display:flex}
+.modal{position:relative;z-index:2;width:min(420px,100%);background:var(--paper);border:1px solid var(--line);border-radius:26px;padding:22px 20px 19px;box-shadow:0 30px 80px rgba(0,0,0,.4);animation:pop .32s var(--ease);max-height:calc(100dvh - 32px);overflow:auto}
+@keyframes pop{from{transform:scale(.88);opacity:0}to{transform:none;opacity:1}}
+@media(max-width:600px){
+  .modal-back.sheet{align-items:flex-end;padding:0}
+  .modal-back.sheet .modal{width:100%;max-width:none;max-height:93dvh;border-radius:24px 24px 0 0;padding-bottom:calc(18px + env(safe-area-inset-bottom, 0px));animation:sheetup .3s var(--ease)}
+  @keyframes sheetup{from{transform:translateY(26px);opacity:.5}to{transform:none;opacity:1}}
+}
+.modal-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px}
+.modal-head h3{margin:0;font-size:20px;letter-spacing:-.025em;font-weight:850;line-height:1.25}
+.modal-head .eyebrow{margin-bottom:3px}
+
+/* ---------- day inspector ---------- */
+.dm-badge{flex:0 0 auto;font-size:10.5px;font-weight:800;border-radius:999px;padding:5px 9px;border:1px solid var(--line);background:var(--wash);color:var(--muted);white-space:nowrap}
+.dm-badge.full{background:var(--sage);border-color:var(--sage);color:var(--pri-ink)}
+.dm-badge.low{background:var(--sage-soft);border:1px dashed var(--sage);color:var(--sage-ink)}
+.dm-badge.part{background:var(--card);color:var(--ink-2)}
+.dm-hint{margin:0 0 12px;font-size:11.5px;color:var(--muted);line-height:1.5}
+.dm-rows{display:flex;flex-direction:column;gap:7px;margin-bottom:14px}
+.di-row{display:flex;align-items:center;gap:9px;padding:9px 10px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.di-ico{width:34px;height:34px;flex:0 0 34px;border-radius:10px;background:var(--wash);display:grid;place-items:center;font-size:17px;border:1px solid var(--line)}
+.di-txt{flex:1;min-width:0}
+.di-txt b{display:block;font-size:13.5px;font-weight:800;letter-spacing:-.015em;line-height:1.3;word-break:keep-all;overflow-wrap:anywhere}
+.di-txt small{display:block;font-size:10px;color:var(--muted);line-height:1.35;margin-top:1px;word-break:keep-all;overflow-wrap:anywhere}
+.di-m{display:flex;gap:4px;flex:0 0 auto}
+.di-btn{height:32px;padding:0 9px;border-radius:9px;border:1.5px solid var(--line-2);background:var(--card);font-size:11px;font-weight:750;color:var(--muted);white-space:nowrap;transition:.15s}
+.di-btn:hover{border-color:var(--sage)}
+.di-btn.on.normal{background:var(--sage);border-color:var(--sage);color:var(--pri-ink)}
+.di-btn.on.low{background:var(--sage-soft);border:1.5px dashed var(--sage);color:var(--sage-ink)}
+
+/* ---------- editor ---------- */
+.f-label{display:block;font-size:11.5px;font-weight:750;color:var(--ink-2);margin:12px 0 5px}
+.f-input{width:100%;height:46px;border-radius:13px;border:1.5px solid var(--line-2);background:var(--card);padding:0 12px;font:inherit;font-size:14px;font-weight:650;color:var(--ink);letter-spacing:-.01em}
+.f-input::placeholder{color:var(--faint);font-weight:500}
+.f-input:focus{outline:none;border-color:var(--sage);box-shadow:0 0 0 3px color-mix(in srgb,var(--sage) 22%,transparent)}
+.ico-row{display:flex;gap:8px;align-items:center}
+.ico-input{width:64px;flex:0 0 64px;text-align:center;font-size:20px;padding:0}
+.em-picks{display:flex;gap:4px;overflow-x:auto;padding:3px 1px;flex:1;min-width:0;scrollbar-width:none}
+.em-picks::-webkit-scrollbar{display:none}
+.ep{width:34px;height:34px;flex:0 0 34px;border-radius:9px;border:1px solid var(--line);background:var(--wash);font-size:17px;display:grid;place-items:center;line-height:1}
+.ep:hover{border-color:var(--sage)}
+.em-actions{display:flex;gap:8px;margin-top:18px}
+.em-actions .btn{flex:1}
+.em-gallery{display:block;margin:10px auto 0;font-size:12.5px}
+
+/* ---------- gallery ---------- */
+.gal-list{display:flex;flex-direction:column;gap:9px}
+.gal-item{border:1px solid var(--line);border-radius:16px;background:var(--card);padding:12px}
+.gal-item.using{border-color:var(--sage-line);background:var(--sage-soft)}
+.gal-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:7px}
+.gal-head b{font-size:14.5px;font-weight:850;letter-spacing:-.015em}
+.gal-using{font-size:9.5px;font-weight:800;color:var(--sage-ink);background:var(--card);border:1px solid var(--sage-line);border-radius:999px;padding:3px 7px;white-space:nowrap}
+.gal-prev{list-style:none;margin:0 0 10px;padding:0;display:flex;flex-direction:column;gap:5px}
+.gal-prev li{font-size:12px;color:var(--ink-2);line-height:1.35}
+.gal-prev li b{display:block;font-weight:750}
+.gal-prev li small{display:block;font-size:10.5px;font-weight:600;color:var(--muted);padding-left:1.35em;word-break:keep-all}
+.gal-apply{width:100%}
+
+/* ---------- celebration ---------- */
+.celebrate-modal{text-align:center;padding:24px 20px 19px}
+.cel-badges{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.cel-badge{font-size:9.5px;font-weight:900;letter-spacing:.12em;padding:5px 10px;border-radius:999px;background:var(--sage-soft);color:var(--sage-ink);border:1px solid var(--sage-line)}
+.cel-badge.stone{background:var(--stone-soft);color:var(--stone-ink);border:1px dashed var(--stone-line)}
+.cel-emblem{width:104px;height:104px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;font-size:30px;font-weight:900;letter-spacing:-.03em;color:#F7FAF4;background:linear-gradient(135deg,#7FA486,#587B60 55%,#3F5C47);box-shadow:0 12px 30px rgba(60,92,69,.35),inset 0 0 0 6px rgba(255,255,255,.18)}
+body.dark .cel-emblem{color:#101610}
+.celebrate-modal h3{margin:0 0 6px;font-size:20px;letter-spacing:-.025em;line-height:1.28}
+.celebrate-modal p{margin:0 0 14px;font-size:13px;color:var(--muted);line-height:1.55}
+.cel-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:16px}
+.cel-stat{background:var(--wash);border:1px solid var(--line);border-radius:12px;padding:8px 6px 9px;min-width:0}
+.cel-stat small{display:block;font-size:10px;color:var(--muted);font-weight:700;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cel-stat b{font-size:16px;font-weight:850;letter-spacing:-.01em;white-space:nowrap}
+.confetti-layer{position:fixed;inset:0;z-index:3;pointer-events:none;overflow:hidden}
+.confetti-piece{position:absolute;top:-26px;display:block;animation:confettiFall linear forwards;will-change:transform}
+@keyframes confettiFall{
+  0%{transform:translate3d(0,0,0) rotate(0deg);opacity:1}
+  100%{transform:translate3d(var(--dx),112vh,0) rotate(var(--rot));opacity:.9}
+}
+
+/* ---------- drawer (settings) ---------- */
+.drawer-back{position:fixed;inset:0;z-index:60;background:rgba(10,14,10,.46);opacity:0;visibility:hidden;transition:opacity .22s,visibility .22s}
+.drawer-back.open{opacity:1;visibility:visible}
+.drawer{position:absolute;top:0;right:0;bottom:0;width:min(370px,90vw);background:var(--paper);border-left:1px solid var(--line);box-shadow:-20px 0 60px rgba(0,0,0,.24);display:flex;flex-direction:column;transform:translateX(104%);transition:transform .28s var(--ease);padding-top:env(safe-area-inset-top,0px)}
+.drawer-back.open .drawer{transform:none}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;padding:14px 14px 10px 18px}
+.drawer-head h2{margin:0;font-size:18px;letter-spacing:-.02em}
+.drawer-body{padding:2px 16px calc(26px + env(safe-area-inset-bottom,0px));overflow:auto;display:flex;flex-direction:column;gap:8px}
+.drawer-sub{font-size:10px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:var(--faint);margin:6px 2px 0}
+.drawer-habit{display:flex;align-items:center;gap:9px;width:100%;padding:8px 10px;border-radius:13px;border:1px solid var(--line);background:var(--card);text-align:left;transition:.15s}
+.drawer-habit:hover{border-color:var(--line-2);background:var(--wash)}
+.dh-ico{width:30px;height:30px;flex:0 0 30px;border-radius:9px;background:var(--wash);display:grid;place-items:center;font-size:16px;border:1px solid var(--line)}
+.dh-txt{flex:1;min-width:0}
+.dh-txt b{display:block;font-size:12.5px;font-weight:800;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dh-txt small{display:block;font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.drawer-habit .darrow{color:var(--faint);font-size:12px}
+.drawer-btn{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;height:48px;padding:0 14px;border-radius:13px;border:1px solid var(--line);background:var(--card);font-size:13.5px;font-weight:750;text-align:left;transition:.15s}
+.drawer-btn:hover{border-color:var(--line-2);background:var(--wash)}
+.drawer-btn .darrow{color:var(--faint);font-weight:400;font-size:14px}
+.drawer-btn.danger{color:var(--danger);border-color:var(--danger-line)}
+.drawer-btn.armed{background:#A63B2C;color:#fff;border-color:transparent}
+body.dark .drawer-btn.armed{background:#C25A4A;color:#fff}
+.drawer-btn.armed .darrow{color:#fff}
+.drawer-note{font-size:11.5px;color:var(--muted);line-height:1.55;margin:10px 2px 0}
+.drawer-about{font-size:11px;color:var(--faint);margin:2px 2px 0;line-height:1.6}
+.drawer-link{color:var(--muted);text-decoration:underline;text-underline-offset:2px}
+
+/* ---------- toast ---------- */
+.toast{position:fixed;left:50%;bottom:calc(var(--ad-reserve) + 16px);transform:translate(-50%,10px);background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:999px;font-size:12.5px;font-weight:750;opacity:0;pointer-events:none;transition:opacity .22s,transform .22s;z-index:130;max-width:calc(100vw - 32px);text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+.noscript{padding:24px;text-align:center;color:var(--muted)}
+
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}
+  .confetti-piece{display:none}
+}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+  <header class="top">
+    <a class="brand" href="./" data-i18n-aria="brand" aria-label="오늘의 3가지">
+      <img class="mark" src="./icons/icon.svg" alt="" width="30" height="30">
+      <span data-i18n="brand">오늘의 3가지</span>
+    </a>
+    <div class="top-actions">
+      <button class="icon-btn" id="themeBtn" type="button" data-action="theme" aria-label="다크 모드로 전환">
+        <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.2 8.2 0 1 1 9.8 3.5a6.6 6.6 0 0 0 10.7 10.7Z"/></svg>
+        <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.2 5.2l1.6 1.6M17.2 17.2l1.6 1.6M18.8 5.2l-1.6 1.6M6.8 17.2l-1.6 1.6"/></svg>
+      </button>
+      <button class="icon-btn" id="settingsBtn" type="button" data-action="open-drawer" data-i18n-aria="settingsAria" aria-label="설정 열기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M4 7h8.5"/><circle cx="15.5" cy="7" r="2.4"/><path d="M17.9 7H20"/><path d="M4 17h2"/><circle cx="8.6" cy="17" r="2.4"/><path d="M11 17h9"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="heroTitle">
+      <p class="eyebrow" id="heroDate">12월 26일 · 토요일</p>
+      <div class="hero-row">
+        <h1 id="heroTitle" data-i18n="h1">오늘의 3가지</h1>
+        <div class="today-meter" aria-hidden="true"><span class="tm-dots" id="tmDots"></span><b id="tmText">0 / 3</b></div>
+      </div>
+      <p class="hero-sub" data-i18n-html="heroSub">잘되는 날은 <strong>보통</strong>으로, 힘든 날은 <strong>최소</strong>로. 같은 세 가지를 컨디션에 맞춰.</p>
+    </section>
+
+    <div class="desk-grid">
+      <div class="col-main">
+        <section class="mode-wrap" aria-labelledby="modeLabel">
+          <span class="sr-only" id="modeLabel" data-i18n="modeAria">오늘의 모드 선택</span>
+          <div class="mode-switch" id="modeSwitch" data-mode="normal" role="group" aria-labelledby="modeLabel">
+            <span class="mode-thumb" aria-hidden="true"></span>
+            <button class="mode-opt" type="button" data-action="mode" data-mode="normal" aria-pressed="true">
+              <span class="mo-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4"/></svg></span>
+              <span data-i18n="modeNormal">보통인 날</span>
+            </button>
+            <button class="mode-opt" type="button" data-action="mode" data-mode="low" aria-pressed="false">
+              <span class="mo-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18h10a4 4 0 0 0 .6-7.95A5.5 5.5 0 0 0 7.2 9.4 4.5 4.5 0 0 0 7 18Z"/></svg></span>
+              <span data-i18n="modeLow">컨디션 낮은 날</span>
+            </button>
+          </div>
+          <p class="mode-hint" id="modeHint"></p>
+        </section>
+
+        <div class="done-banner" id="doneBanner" hidden>
+          <div class="db-check" aria-hidden="true">✓</div>
+          <div class="db-text"><b data-i18n="bannerTitle">오늘의 3가지, 모두 완료</b><small id="dbSub"></small></div>
+        </div>
+
+        <section class="cards" id="cards" data-mode="normal" aria-live="polite"></section>
+      </div>
+
+      <div class="col-side">
+        <section class="card hist-card" id="histCard" aria-labelledby="histTitle">
+          <div class="hist-head">
+            <div>
+              <span class="eyebrow" data-i18n="histEyebrow">지난 30일</span>
+              <h2 id="histTitle" data-i18n="histTitle">쌓여 가는 날들</h2>
+            </div>
+            <span class="streak-pill" id="streakPill">연속 0일</span>
+          </div>
+          <div class="hm-grid" id="hmGrid"></div>
+          <div class="hm-legend">
+            <span><i class="lg full" aria-hidden="true"></i><span data-i18n="legendFull">보통으로 모두</span></span>
+            <span><i class="lg low" aria-hidden="true"></i><span data-i18n="legendLow">낮게 모두</span></span>
+            <span><i class="lg part" aria-hidden="true"></i><span data-i18n="legendPart">일부만</span></span>
+            <span><i class="lg none" aria-hidden="true"></i><span data-i18n="legendNone">기록 없음</span></span>
+          </div>
+          <div class="stat4" id="histStats"></div>
+          <p class="hist-hint" data-i18n="histHint">칸을 누르면 그날의 기록을 볼 수 있어요.</p>
+        </section>
+
+        <p class="fineprint" data-i18n="fineprint">광고나 분석 도구 없이 오프라인으로 동작해요. 기록은 이 기기에만 저장됩니다.</p>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <span class="footer-left">Made by Mosaic Atelier · <span class="footer-ver">v1.0</span></span>
+    <button class="lang-toggle" id="langToggle" type="button" data-action="toggle-lang" aria-label="언어 바꾸기 (KO | EN)">
+      <span data-lang="ko" class="on">KO</span><span class="sep" aria-hidden="true">|</span><span data-lang="en">EN</span>
+    </button>
+  </footer>
+</div>
+
+<!-- ===== celebration modal ===== -->
+<div class="modal-back" id="celebrateModal" aria-hidden="true">
+  <div class="confetti-layer" id="confettiLayer" aria-hidden="true"></div>
+  <div class="modal celebrate-modal" role="dialog" aria-modal="true" aria-labelledby="celTitle" aria-describedby="celBody">
+    <div class="cel-badges" id="celBadges"></div>
+    <div class="cel-emblem" aria-hidden="true">3/3</div>
+    <h3 id="celTitle"></h3>
+    <p id="celBody"></p>
+    <div class="cel-stats" id="celStats"></div>
+    <button type="button" class="btn primary wide" id="celClose" data-action="close-celebrate" data-i18n="celClose">기분 좋게 마치기</button>
+  </div>
+</div>
+
+<!-- ===== day inspector modal ===== -->
+<div class="modal-back sheet" id="dayModal" aria-hidden="true">
+  <div class="modal day-modal" role="dialog" aria-modal="true" aria-labelledby="dmTitle">
+    <div class="modal-head dm-head">
+      <div><span class="eyebrow" data-i18n="diEyebrow">그날의 기록</span><h3 id="dmTitle"></h3></div>
+      <span class="dm-badge" id="dmBadge"></span>
+    </div>
+    <p class="dm-hint" id="dmHint" data-i18n="diHint">완료한 모드를 눌러 바꾸거나, 다시 눌러 해제할 수 있어요.</p>
+    <div class="dm-rows" id="dmRows"></div>
+    <button type="button" class="btn ghost wide" data-action="close-day" data-i18n="diClose">닫기</button>
+  </div>
+</div>
+
+<!-- ===== habit editor modal ===== -->
+<div class="modal-back sheet" id="editModal" aria-hidden="true">
+  <div class="modal edit-modal" role="dialog" aria-modal="true" aria-labelledby="edHeading">
+    <div class="modal-head">
+      <div><span class="eyebrow" data-i18n="edEyebrow">습관 편집</span><h3 id="edHeading"></h3></div>
+      <button type="button" class="icon-btn" data-action="close-edit" data-i18n-aria="edClose" aria-label="닫기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <form id="editForm" novalidate autocomplete="off">
+      <label class="f-label" for="edIcon" data-i18n="edIconLbl">아이콘 (선택)</label>
+      <div class="ico-row">
+        <input id="edIcon" class="f-input ico-input" type="text" maxlength="8" inputmode="text" data-i18n-ph="edIconPh" placeholder="이모지 하나">
+        <div class="em-picks" id="emojiPicks"></div>
+      </div>
+      <label class="f-label" for="edName" data-i18n="edTitleLbl">습관 이름</label>
+      <input id="edName" class="f-input" type="text" maxlength="40" data-i18n-ph="edTitlePh" placeholder="예: 물 한 잔·스트레칭">
+      <label class="f-label" for="edNormal" data-i18n="edNormalLbl">보통인 날 목표</label>
+      <input id="edNormal" class="f-input" type="text" maxlength="60" data-i18n-ph="edNormalPh" placeholder="평소에 해낼 크기">
+      <label class="f-label" for="edLow" data-i18n="edLowLbl">컨디션 낮은 날 목표</label>
+      <input id="edLow" class="f-input" type="text" maxlength="60" data-i18n-ph="edLowPh" placeholder="비워 두면 보통 목표와 같아요">
+      <label class="f-label" for="edNote" data-i18n="edNoteLbl">메모 (선택)</label>
+      <input id="edNote" class="f-input" type="text" maxlength="80" data-i18n-ph="edNotePh" placeholder="짧은 힌트나 이유">
+      <div class="em-actions">
+        <button type="button" class="btn ghost" data-action="close-edit" data-i18n="edCancel">취소</button>
+        <button type="submit" class="btn primary" id="edSave" data-i18n="edSave">저장하기</button>
+      </div>
+    </form>
+    <button type="button" class="link-btn em-gallery" data-action="open-gallery" data-i18n="edGalleryLink">템플릿에서 고르기 →</button>
+  </div>
+</div>
+
+<!-- ===== template gallery modal ===== -->
+<div class="modal-back sheet" id="galModal" aria-hidden="true">
+  <div class="modal gal-modal" role="dialog" aria-modal="true" aria-labelledby="galTitle">
+    <div class="modal-head">
+      <div><span class="eyebrow" data-i18n="galEyebrow">템플릿</span><h3 id="galTitle" data-i18n="galTitle">템플릿 갤러리</h3></div>
+      <button type="button" class="icon-btn" data-action="close-gallery" data-i18n-aria="galClose" aria-label="닫기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <p class="dm-hint" data-i18n="galSub">세 가지를 한 번에 바꿔요. 진행 기록은 그대로 남습니다.</p>
+    <div class="gal-list" id="galList"></div>
+  </div>
+</div>
+
+<!-- ===== settings drawer ===== -->
+<div class="drawer-back" id="drawerBack" aria-hidden="true">
+  <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+    <div class="drawer-head">
+      <h2 id="drawerTitle" data-i18n="setTitle">설정</h2>
+      <button type="button" class="icon-btn" data-action="close-drawer" data-i18n-aria="setClose" aria-label="닫기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="drawer-body">
+      <span class="drawer-sub" data-i18n="setHabitsHead">오늘의 3가지</span>
+      <div id="drawerHabits" style="display:flex;flex-direction:column;gap:6px"></div>
+      <button type="button" class="drawer-btn" data-action="open-gallery-drawer"><span data-i18n="setGallery">템플릿 갤러리</span><span class="darrow" aria-hidden="true">→</span></button>
+      <button type="button" class="drawer-btn" data-action="export"><span data-i18n="setExport">JSON 내보내기</span><span class="darrow" aria-hidden="true">↓</span></button>
+      <button type="button" class="drawer-btn" data-action="import"><span data-i18n="setImport">JSON 가져오기</span><span class="darrow" aria-hidden="true">↑</span></button>
+      <input type="file" id="importFile" accept=".json,application/json" hidden>
+      <button type="button" class="drawer-btn danger" id="resetBtn" data-action="reset"><span id="resetLabel" data-i18n="setReset">진행 기록 초기화</span><span class="darrow" aria-hidden="true">✕</span></button>
+      <p class="drawer-note" data-i18n="setNote">모든 기록은 이 기기의 브라우저(localStorage)에만 저장됩니다. 계정도, 서버도 없습니다.</p>
+      <p class="drawer-about"><span data-i18n="setAbout">오프라인 PWA · Made by Mosaic Atelier · v1.0</span> · <a class="drawer-link" href="./privacy.html" data-i18n="setPrivacy">개인정보 처리방침</a></p>
+    </div>
+  </aside>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<noscript><p class="noscript">이 앱은 JavaScript를 켜야 동작합니다.</p></noscript>
+
+<script>
+(function(){
+'use strict';
+
+/* ============================================================
+   Constants
+   ============================================================ */
+var LS_KEY = 'todaythree:v1';
+var THEME_COLOR = { light:'#F6F3EA', dark:'#171B16' };
+var TEMPLATE_ORDER = ['default', 'health', 'study', 'work'];
+var DOW = {
+  ko: ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'],
+  en: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
+};
+var MONTHS_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+var EMOJI_PICKS = ['💧', '🚶', '📖', '✍️', '🎯', '🧹', '🌙', '🥗', '🧘', '📵', '☀️', '🌿'];
+var SVG_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.6l4.5 4.5L19 7.6"/></svg>';
+var SVG_PENCIL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L18.5 9.5a2.1 2.1 0 0 0-3-3L5 17v3Z"/><path d="M13.5 6.5l3 3"/></svg>';
+
+/* ============================================================
+   i18n  (English = British English throughout)
+   ============================================================ */
+var I18N = {
+  ko: {
+    docTitle: '오늘의 3가지',
+    metaDesc: '컨디션에 맞춰 크기를 바꾸는 오늘의 3가지 습관 — 보통인 날과 컨디션 낮은 날, 오프라인 PWA',
+    brand: '오늘의 3가지',
+    themeToDark: '다크 모드로 전환',
+    themeToLight: '라이트 모드로 전환',
+    settingsAria: '설정 열기',
+    langAria: '언어 바꾸기 (KO | EN)',
+    h1: '오늘의 3가지',
+    heroSub: '잘되는 날은 <strong>보통</strong>으로, 힘든 날은 <strong>최소</strong>로. 같은 세 가지를 컨디션에 맞춰.',
+
+    modeAria: '오늘의 모드 선택',
+    modeNormal: '보통인 날',
+    modeLow: '컨디션 낮은 날',
+    modeHintNormal: '평소 목표 그대로 가요.',
+    modeHintLow: '오늘은 최소 버전만. 0이 아니면 충분해요.',
+
+    cardTargetNormal: '오늘의 목표',
+    cardTargetLow: '낮은 날 목표',
+    doneBadgeNormal: '보통으로 완료',
+    doneBadgeLow: '낮은 날로 완료',
+    checkAriaOn: '{title} 완료 해제',
+    checkAriaOff: '{title} 완료 표시',
+    editAria: '{title} 편집',
+
+    bannerTitle: '오늘의 3가지, 모두 완료',
+    bannerSubFull: '보통인 날의 세 가지를 모두 해냈어요.',
+    bannerSubLow: '최소 버전이라도 세 가지를 다 챙겼어요. 충분해요.',
+
+    histEyebrow: '지난 30일',
+    histTitle: '쌓여 가는 날들',
+    streakN: '연속 {n}일',
+    legendFull: '보통으로 모두',
+    legendLow: '낮게 모두',
+    legendPart: '일부만',
+    legendNone: '기록 없음',
+    statDone: '완료한 날',
+    statFull: '보통으로 완주',
+    statLow: '낮게 완주',
+    statBest: '최고 연속',
+    unitDayOne: '일',
+    unitDay: '일',
+    histHint: '칸을 누르면 그날의 기록을 볼 수 있어요.',
+    hmAria: '{date}, 3개 중 {n}개 완료',
+
+    diEyebrow: '그날의 기록',
+    diBadgeFull: '완전한 날',
+    diBadgeLow: '낮은 날로 완주',
+    diBadgePart: '3개 중 {n}개',
+    diBadgeNone: '기록 없음',
+    diHint: '완료한 모드를 눌러 바꾸거나, 다시 눌러 해제할 수 있어요.',
+    diNormal: '보통',
+    diLow: '낮게',
+    diClose: '닫기',
+    diTargets: '보통: {n} · 낮게: {l}',
+
+    celBadgeAllNormal: '보통인 날',
+    celBadgeLowN: '낮은 날 {n}개',
+    celTitle: '오늘의 3가지, 모두 완료!',
+    celBodyFull: '보통인 날의 세 가지를 모두 해냈어요. 오늘의 나, 멋져요.',
+    celBodyLow: '컨디션이 낮은 날에도 세 가지를 다 챙겼어요. 그게 가장 어려운 일이에요.',
+    celStatStreak: '연속',
+    celStatDone: '완료한 날',
+    celStatBest: '최고 연속',
+    celClose: '기분 좋게 마치기',
+
+    edEyebrow: '습관 편집',
+    edOrd1: '첫 번째 습관',
+    edOrd2: '두 번째 습관',
+    edOrd3: '세 번째 습관',
+    edClose: '닫기',
+    edIconLbl: '아이콘 (선택)',
+    edIconPh: '이모지 하나',
+    edTitleLbl: '습관 이름',
+    edTitlePh: '예: 물 한 잔·스트레칭',
+    edNormalLbl: '보통인 날 목표',
+    edNormalPh: '평소에 해낼 크기',
+    edLowLbl: '컨디션 낮은 날 목표',
+    edLowPh: '비워 두면 보통 목표와 같아요',
+    edNoteLbl: '메모 (선택)',
+    edNotePh: '짧은 힌트나 이유',
+    edSave: '저장하기',
+    edCancel: '취소',
+    edGalleryLink: '템플릿에서 고르기 →',
+    edReqTitle: '습관 이름을 적어 주세요',
+    edSaved: '습관을 저장했어요',
+
+    galEyebrow: '템플릿',
+    galTitle: '템플릿 갤러리',
+    galSub: '세 가지를 한 번에 바꿔요. 진행 기록은 그대로 남습니다.',
+    galApply: '이 템플릿 적용',
+    galApplied: '‘{name}’ 템플릿을 적용했어요',
+    galClose: '닫기',
+    galUsing: '사용 중',
+    tplDefaultName: '기본 예시',
+    tplHealthName: '건강·루틴',
+    tplStudyName: '공부·집중',
+    tplWorkName: '직장·창작',
+
+    setTitle: '설정',
+    setHabitsHead: '오늘의 3가지',
+    setGallery: '템플릿 갤러리',
+    setExport: 'JSON 내보내기',
+    setImport: 'JSON 가져오기',
+    setReset: '진행 기록 초기화',
+    setResetArmed: '한 번 더 누르면 기록이 지워져요',
+    setNote: '모든 기록은 이 기기의 브라우저(localStorage)에만 저장됩니다. 계정도, 서버도 없습니다.',
+    setAbout: '오프라인 PWA · Made by Mosaic Atelier · v1.0',
+    setPrivacy: '개인정보 처리방침',
+    setClose: '닫기',
+
+    toastReset: '진행 기록을 초기화했어요. 습관 설정은 그대로예요.',
+    toastExported: '백업 파일을 내려받았어요',
+    toastExportErr: '백업을 만들지 못했어요',
+    toastImported: '백업을 불러왔어요',
+    toastImportErr: '백업 파일을 읽을 수 없어요',
+
+    fineprint: '광고나 분석 도구 없이 오프라인으로 동작해요. 기록은 이 기기에만 저장됩니다.'
+  },
+
+  en: {
+    docTitle: 'Today’s Three',
+    metaDesc: 'Three daily habits, sized to how you feel — normal day and low-energy day, offline PWA',
+    brand: 'Today’s Three',
+    themeToDark: 'Switch to dark mode',
+    themeToLight: 'Switch to light mode',
+    settingsAria: 'Open settings',
+    langAria: 'Change language (KO | EN)',
+    h1: 'Today’s Three',
+    heroSub: 'Full size on a good day, <strong>minimum</strong> on a hard one — the same three, sized to how you feel.',
+
+    modeAria: 'Choose today’s mode',
+    modeNormal: 'Normal day',
+    modeLow: 'Low-energy day',
+    modeHintNormal: 'Your usual targets, as they are.',
+    modeHintLow: 'Just the minimum today. Anything above zero counts.',
+
+    cardTargetNormal: 'Today’s target',
+    cardTargetLow: 'Low-energy target',
+    doneBadgeNormal: 'Done at full size',
+    doneBadgeLow: 'Done at minimum',
+    checkAriaOn: 'Mark {title} as not done',
+    checkAriaOff: 'Mark {title} as done',
+    editAria: 'Edit {title}',
+
+    bannerTitle: 'All three done today',
+    bannerSubFull: 'You did all three at full size today.',
+    bannerSubLow: 'Even at minimum size, you saw all three through. That counts.',
+
+    histEyebrow: 'Last 30 days',
+    histTitle: 'The days adding up',
+    streakN: '{n}-day streak',
+    legendFull: 'Full day',
+    legendLow: 'Low-energy day',
+    legendPart: 'Partial',
+    legendNone: 'No record',
+    statDone: 'Days completed',
+    statFull: 'Full days',
+    statLow: 'Low-energy days',
+    statBest: 'Best streak',
+    unitDayOne: 'day',
+    unitDay: 'days',
+    histHint: 'Tap any square to see or change that day.',
+    hmAria: '{date}, {n} of 3 done',
+
+    diEyebrow: 'That day’s record',
+    diBadgeFull: 'Full day',
+    diBadgeLow: 'Low-energy day',
+    diBadgePart: '{n} of 3',
+    diBadgeNone: 'No record',
+    diHint: 'Tap a mode to change how it was done, or tap it again to clear it.',
+    diNormal: 'Full',
+    diLow: 'Minimum',
+    diClose: 'Close',
+    diTargets: 'Full: {n} · Minimum: {l}',
+
+    celBadgeAllNormal: 'Normal day',
+    celBadgeLowN: '{n} at minimum',
+    celTitle: 'All three done today!',
+    celBodyFull: 'You did all three at full size today. Look at you.',
+    celBodyLow: 'On a low-energy day you still saw all three through. That’s the hardest part.',
+    celStatStreak: 'Streak',
+    celStatDone: 'Days done',
+    celStatBest: 'Best streak',
+    celClose: 'Finish on a good note',
+
+    edEyebrow: 'Edit habit',
+    edOrd1: 'First habit',
+    edOrd2: 'Second habit',
+    edOrd3: 'Third habit',
+    edClose: 'Close',
+    edIconLbl: 'Icon (optional)',
+    edIconPh: 'One emoji',
+    edTitleLbl: 'Habit name',
+    edTitlePh: 'e.g. Water & stretch',
+    edNormalLbl: 'Normal-day target',
+    edNormalPh: 'The size you would usually do',
+    edLowLbl: 'Low-energy-day target',
+    edLowPh: 'Leave empty to use the normal target',
+    edNoteLbl: 'Note (optional)',
+    edNotePh: 'A short hint or reason',
+    edSave: 'Save',
+    edCancel: 'Cancel',
+    edGalleryLink: 'Pick from templates →',
+    edReqTitle: 'Please give the habit a name',
+    edSaved: 'Habit saved',
+
+    galEyebrow: 'Templates',
+    galTitle: 'Template gallery',
+    galSub: 'Swap all three at once. Your progress stays as it is.',
+    galApply: 'Use this template',
+    galApplied: 'Applied the ‘{name}’ template',
+    galClose: 'Close',
+    galUsing: 'In use',
+    tplDefaultName: 'Starter examples',
+    tplHealthName: 'Health & routine',
+    tplStudyName: 'Study & focus',
+    tplWorkName: 'Work & craft',
+
+    setTitle: 'Settings',
+    setHabitsHead: 'Today’s three',
+    setGallery: 'Template gallery',
+    setExport: 'Export JSON',
+    setImport: 'Import JSON',
+    setReset: 'Reset progress',
+    setResetArmed: 'Tap again to clear the record',
+    setNote: 'Everything is stored only in this browser on this device (localStorage). No account, no server.',
+    setAbout: 'Offline PWA · Made by Mosaic Atelier · v1.0',
+    setPrivacy: 'Privacy policy',
+    setClose: 'Close',
+
+    toastReset: 'Progress cleared. Your habits are unchanged.',
+    toastExported: 'Backup file downloaded',
+    toastExportErr: 'Could not create the backup',
+    toastImported: 'Backup imported',
+    toastImportErr: 'Could not read that backup file',
+
+    fineprint: 'Works offline, with no ads or analytics. Your record stays on this device only.'
+  }
+};
+
+/* ============================================================
+   Starter template and preset templates (all editable)
+   ============================================================ */
+var TEMPLATES = {
+  default: {
+    nameKey: 'tplDefaultName',
+    items: {
+      ko: [
+        { icon: '💧', title: '물 한 잔·스트레칭', normal: '물 한 잔·스트레칭', low: '물 한 잔만', note: '' },
+        { icon: '🎯', title: '중요한 일 1개', normal: '중요한 일 1개', low: '5분만 열어보기', note: '' },
+        { icon: '🧹', title: '정리·마무리', normal: '정리·마무리', low: '책상 위 1개만 치우기', note: '' }
+      ],
+      en: [
+        { icon: '💧', title: 'Water & stretch', normal: 'Water & stretch', low: 'One glass of water', note: '' },
+        { icon: '🎯', title: 'One key task', normal: 'One key task', low: 'Open it for 5 mins', note: '' },
+        { icon: '🧹', title: 'Wind-down reset', normal: 'Wind-down reset', low: 'Clear one item', note: '' }
+      ]
+    }
+  },
+  health: {
+    nameKey: 'tplHealthName',
+    items: {
+      ko: [
+        { icon: '🚶', title: '산책·스트레칭', normal: '10분 걸으며 몸 풀기', low: '현관 앞 2분 스트레칭', note: '무릎이 아프면 앉아서' },
+        { icon: '💧', title: '물 마시기', normal: '물 2L 마시기', low: '물 한 잔', note: '' },
+        { icon: '🌙', title: '잠자리 준비', normal: '잠들기 1시간 전 화면 끄기', low: '취침 시간만 지키기', note: '' }
+      ],
+      en: [
+        { icon: '🚶', title: 'Walk & stretch', normal: '10 mins walking and loosening up', low: '2 mins stretching by the door', note: 'Sit down if your knees ache' },
+        { icon: '💧', title: 'Water', normal: 'Drink 2 litres of water', low: 'One glass of water', note: '' },
+        { icon: '🌙', title: 'Bedtime reset', normal: 'Screens off 1 hour before bed', low: 'Just keep the bedtime', note: '' }
+      ]
+    }
+  },
+  study: {
+    nameKey: 'tplStudyName',
+    items: {
+      ko: [
+        { icon: '📖', title: '집중 공부', normal: '25분 집중 공부 1블록', low: '교재 1쪽만 펼치기', note: '폰은 다른 방에' },
+        { icon: '🔁', title: '복습', normal: '어제 배운 것 5분 복습', low: '어제 노트 한 줄 읽기', note: '' },
+        { icon: '✍️', title: '기록·정리', normal: '배운 것 세 줄 메모', low: '키워드 하나만 적기', note: '' }
+      ],
+      en: [
+        { icon: '📖', title: 'Focused study', normal: 'One 25-minute focus block', low: 'Just open the book', note: 'Phone in another room' },
+        { icon: '🔁', title: 'Review', normal: '5 mins reviewing yesterday', low: 'Read one line of notes', note: '' },
+        { icon: '✍️', title: 'Notes', normal: 'Three lines on what you learnt', low: 'Write one keyword', note: '' }
+      ]
+    }
+  },
+  work: {
+    nameKey: 'tplWorkName',
+    items: {
+      ko: [
+        { icon: '🎯', title: '가장 중요한 일', normal: '오늘의 핵심 작업 1개 끝내기', low: '첫 단계 5분만 손대기', note: '아침에 먼저' },
+        { icon: '📮', title: '답장·연락', normal: '밀린 연락 전부 정리', low: '가장 급한 하나만 답장', note: '' },
+        { icon: '📝', title: '내일 준비', normal: '내일 할 일 3개 적기', low: '내일 첫 할 일 하나만 적기', note: '' }
+      ],
+      en: [
+        { icon: '🎯', title: 'Most important task', normal: 'Finish today’s one key piece of work', low: '5 mins on the first step', note: 'Do it first thing' },
+        { icon: '📮', title: 'Replies', normal: 'Clear all pending messages', low: 'Reply to the most urgent one', note: '' },
+        { icon: '📝', title: 'Tomorrow’s prep', normal: 'Write 3 things for tomorrow', low: 'Write just the first thing', note: '' }
+      ]
+    }
+  }
+};
+
+/* ============================================================
+   State & persistence (localStorage only — no backend)
+   ============================================================ */
+var state = null;
+var lang = 'ko';
+var ui = { editIndex: null, dayDate: null, lastDay: null };
+var toastT = null, resetArmT = null;
+
+function defaults(){
+  return {
+    v: 1,
+    lang: null,
+    theme: null,
+    mode: 'normal',
+    habits: [{ tpl: 'default' }, { tpl: 'default' }, { tpl: 'default' }],
+    days: {}
+  };
+}
+function cleanStr(s, max){
+  if(typeof s !== 'string') return '';
+  return s.replace(/\s+/g, ' ').trim().slice(0, max || 60);
+}
+function cleanEmoji(s){
+  if(typeof s !== 'string') return '';
+  var chars = Array.from ? Array.from(s.trim()) : s.trim().split('');
+  return chars.slice(0, 2).join('');
+}
+function normalize(o){
+  var out = defaults();
+  if(!o || typeof o !== 'object') return out;
+  if(o.lang === 'ko' || o.lang === 'en') out.lang = o.lang;
+  if(o.theme === 'light' || o.theme === 'dark') out.theme = o.theme;
+  if(o.mode === 'low' || o.mode === 'normal') out.mode = o.mode;
+  if(Array.isArray(o.habits) && o.habits.length === 3){
+    out.habits = o.habits.map(function(h){
+      if(!h || typeof h !== 'object') return { tpl: 'default' };
+      var id = (typeof h.tpl === 'string' && Object.prototype.hasOwnProperty.call(TEMPLATES, h.tpl)) ? h.tpl : null;
+      if(id !== null && !h.literal) return { tpl: id };
+      return {
+        tpl: null,
+        icon: cleanEmoji(h.icon),
+        title: cleanStr(h.title, 40),
+        normal: cleanStr(h.normal, 60),
+        low: cleanStr(h.low, 60),
+        note: cleanStr(h.note, 80)
+      };
+    });
+  }
+  if(o.days && typeof o.days === 'object'){
+    Object.keys(o.days).forEach(function(k){
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(k)) return;
+      var day = o.days[k];
+      if(!day || !Array.isArray(day.c)) return;
+      var c = [null, null, null];
+      for(var i = 0; i < 3; i++){
+        var v = day.c[i];
+        c[i] = (v === 'normal' || v === 'low') ? v : null;
+      }
+      if(c.some(Boolean)) out.days[k] = { c: c };
+    });
+  }
+  return out;
+}
+function loadState(){
+  try{
+    var raw = localStorage.getItem(LS_KEY);
+    if(raw) return normalize(JSON.parse(raw));
+  }catch(e){}
+  return defaults();
+}
+function save(){
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){}
+}
+
+/* ============================================================
+   Dates & day records
+   ============================================================ */
+function pad2(n){ return (n < 10 ? '0' : '') + n; }
+function dateKey(dt){ return dt.getFullYear() + '-' + pad2(dt.getMonth() + 1) + '-' + pad2(dt.getDate()); }
+function parseKey(k){ var p = String(k).split('-'); return new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10)); }
+function todayKey(){ return dateKey(new Date()); }
+function dayChecks(k){ var d = state.days[k]; return d ? d.c : [null, null, null]; }
+function ensureDay(k){ if(!state.days[k]) state.days[k] = { c: [null, null, null] }; return state.days[k]; }
+function cleanupDay(k){ var d = state.days[k]; if(d && !d.c.some(Boolean)) delete state.days[k]; }
+function dayCount(k){ return dayChecks(k).filter(Boolean).length; }
+function dayKind(k){
+  var c = dayChecks(k), n = c.filter(Boolean).length;
+  if(n === 0) return 'none';
+  if(n < 3) return 'part';
+  return c.indexOf('low') >= 0 ? 'low' : 'full';
+}
+function isCompleteDay(k){ var kd = dayKind(k); return kd === 'full' || kd === 'low'; }
+function fmtDate(key){
+  var dt = parseKey(key);
+  var d = dt.getDate(), m = dt.getMonth(), y = dt.getFullYear();
+  if(lang === 'ko') return (m + 1) + '월 ' + d + '일 · ' + DOW.ko[dt.getDay()];
+  return DOW.en[dt.getDay()] + ' ' + d + ' ' + MONTHS_EN[m];
+}
+function stats(){
+  var keys = Object.keys(state.days).filter(isCompleteDay).sort();
+  var full = 0, low = 0;
+  keys.forEach(function(k){ if(dayKind(k) === 'full') full++; else low++; });
+  var cur = 0;
+  var d = new Date(); d.setHours(0, 0, 0, 0);
+  if(!isCompleteDay(dateKey(d))) d.setDate(d.getDate() - 1);
+  while(isCompleteDay(dateKey(d))){ cur++; d.setDate(d.getDate() - 1); }
+  var best = 0, run = 0, prev = null;
+  keys.forEach(function(k){
+    var dt = parseKey(k);
+    if(prev && Math.round((dt.getTime() - prev.getTime()) / 86400000) === 1) run++;
+    else run = 1;
+    prev = dt;
+    if(run > best) best = run;
+  });
+  return { complete: keys.length, full: full, low: low, current: cur, best: best };
+}
+
+/* ============================================================
+   Habit resolution (template-backed or literal)
+   ============================================================ */
+function resolveHabit(i){
+  var h = state.habits[i] || { tpl: 'default' };
+  if(h.tpl && TEMPLATES[h.tpl]){
+    var tpl = TEMPLATES[h.tpl];
+    var it = tpl.items[lang][i] || tpl.items.en[i];
+    return { icon: it.icon || '', title: it.title, normal: it.normal, low: it.low || it.normal, note: it.note || '' };
+  }
+  var title = h.title || h.normal || '—';
+  var normal = h.normal || title;
+  return { icon: h.icon || '', title: title, normal: normal, low: h.low || normal, note: h.note || '' };
+}
+function rawHabit(i){
+  var h = state.habits[i] || { tpl: 'default' };
+  if(h.tpl && TEMPLATES[h.tpl]){
+    var it = TEMPLATES[h.tpl].items[lang][i] || TEMPLATES[h.tpl].items.en[i];
+    return { icon: it.icon || '', title: it.title, normal: it.normal, low: it.low || '', note: it.note || '' };
+  }
+  return { icon: h.icon || '', title: h.title || '', normal: h.normal || '', low: h.low || '', note: h.note || '' };
+}
+
+/* ============================================================
+   i18n helpers
+   ============================================================ */
+function t(key, vars){
+  var d = I18N[lang] || I18N.en;
+  var s = d[key];
+  if(s == null) s = I18N.en[key];
+  if(s == null) return key;
+  if(vars){
+    s = s.replace(/\{(\w+)\}/g, function(m, k){ return vars[k] != null ? String(vars[k]) : m; });
+  }
+  return s;
+}
+function $(id){ return document.getElementById(id); }
+function $$(sel, root){ return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
+function curLang(){
+  if(state.lang === 'ko' || state.lang === 'en') return state.lang;
+  var nav = (navigator.language || navigator.userLanguage || 'en').toLowerCase();
+  return nav.indexOf('ko') === 0 ? 'ko' : 'en';
+}
+function effectiveTheme(){
+  if(state.theme === 'dark' || state.theme === 'light') return state.theme;
+  try{ if(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) return 'dark'; }catch(e){}
+  return 'light';
+}
+function applyTheme(){
+  var dark = effectiveTheme() === 'dark';
+  document.body.classList.toggle('dark', dark);
+  var mt = $('metaTheme');
+  if(mt) mt.setAttribute('content', dark ? THEME_COLOR.dark : THEME_COLOR.light);
+  var tb = $('themeBtn');
+  if(tb) tb.setAttribute('aria-label', t(dark ? 'themeToLight' : 'themeToDark'));
+}
+function applyLang(){
+  lang = curLang();
+  document.documentElement.lang = lang;
+  document.title = t('docTitle');
+  var md = $('metaDesc');
+  if(md) md.setAttribute('content', t('metaDesc'));
+  $$('[data-i18n]').forEach(function(el){ el.textContent = t(el.getAttribute('data-i18n')); });
+  $$('[data-i18n-html]').forEach(function(el){ el.innerHTML = t(el.getAttribute('data-i18n-html')); });
+  $$('[data-i18n-aria]').forEach(function(el){ el.setAttribute('aria-label', t(el.getAttribute('data-i18n-aria'))); });
+  $$('[data-i18n-ph]').forEach(function(el){ el.setAttribute('placeholder', t(el.getAttribute('data-i18n-ph'))); });
+  var lt = $('langToggle');
+  if(lt){
+    $$('[data-lang]', lt).forEach(function(sp){ sp.classList.toggle('on', sp.getAttribute('data-lang') === lang); });
+    lt.setAttribute('aria-label', t('langAria'));
+  }
+}
+function toggleLang(){
+  state.lang = (curLang() === 'ko') ? 'en' : 'ko';
+  save();
+  applyLang();
+  applyTheme();
+  renderAll();
+}
+
+/* ============================================================
+   Render: hero date, today meter, mode switch, banner
+   ============================================================ */
+function renderDate(){
+  $('heroDate').textContent = fmtDate(todayKey());
+}
+function renderMode(){
+  var sw = $('modeSwitch');
+  sw.setAttribute('data-mode', state.mode);
+  $('cards').setAttribute('data-mode', state.mode);
+  $$('.mode-opt', sw).forEach(function(b){
+    b.setAttribute('aria-pressed', b.getAttribute('data-mode') === state.mode ? 'true' : 'false');
+  });
+  var mh = $('modeHint');
+  mh.textContent = t(state.mode === 'low' ? 'modeHintLow' : 'modeHintNormal');
+  mh.className = 'mode-hint' + (state.mode === 'low' ? ' low' : '');
+}
+function setMode(m){
+  if(m !== 'normal' && m !== 'low') return;
+  if(state.mode === m) return;
+  state.mode = m;
+  save();
+  renderAll();
+}
+function renderBanner(){
+  var k = todayKey(), kind = dayKind(k);
+  var show = kind === 'full' || kind === 'low';
+  $('doneBanner').hidden = !show;
+  $('dbSub').textContent = t(kind === 'low' ? 'bannerSubLow' : 'bannerSubFull');
+}
+
+/* ============================================================
+   Render: the three habit cards
+   ============================================================ */
+function renderCards(){
+  var k = todayKey();
+  var c = dayChecks(k);
+  $('tmDots').innerHTML = c.map(function(m){
+    return '<i class="tm-d ' + (m === 'normal' ? 'dn' : m === 'low' ? 'dl' : 'd0') + '"></i>';
+  }).join('');
+  $('tmText').textContent = c.filter(Boolean).length + ' / 3';
+
+  var html = '';
+  for(var i = 0; i < 3; i++){
+    var hb = resolveHabit(i);
+    var done = !!c[i];
+    var cls = 'card habit-card' + (done ? ' done' : '') + (c[i] === 'low' ? ' lowdone' : '');
+    var badge = done
+      ? '<span class="hc-badge ' + (c[i] === 'low' ? 'low' : 'normal') + '">' + esc(t(c[i] === 'low' ? 'doneBadgeLow' : 'doneBadgeNormal')) + '</span>'
+      : '';
+    var iconHtml = hb.icon ? '<span class="ico-e" aria-hidden="true">' + esc(hb.icon) + '</span>' : '<span class="hc-nonum" aria-hidden="true">' + (i + 1) + '</span>';
+    var target = state.mode === 'low' ? hb.low : hb.normal;
+    html +=
+      '<article class="' + cls + '" data-i="' + i + '">' +
+        '<div class="hc-top">' +
+          '<span class="hc-no">0' + (i + 1) + '</span>' + badge +
+          '<button type="button" class="hc-edit" data-action="edit" data-i="' + i + '" aria-label="' + esc(t('editAria', { title: hb.title })) + '">' + SVG_PENCIL + '</button>' +
+        '</div>' +
+        '<div class="hc-main">' +
+          '<div class="hc-ico">' + iconHtml + '</div>' +
+          '<div class="hc-text">' +
+            '<h3 class="hc-title">' + esc(hb.title) + '</h3>' +
+            '<p class="hc-target"><span class="hc-tlabel">' + esc(t(state.mode === 'low' ? 'cardTargetLow' : 'cardTargetNormal')) + '</span>' + esc(target) + '</p>' +
+            (hb.note ? '<p class="hc-note">' + esc(hb.note) + '</p>' : '') +
+          '</div>' +
+          '<button type="button" class="hc-check" data-action="check" data-i="' + i + '" aria-pressed="' + (done ? 'true' : 'false') + '" aria-label="' + esc(t(done ? 'checkAriaOn' : 'checkAriaOff', { title: hb.title })) + '">' + SVG_CHECK + '</button>' +
+        '</div>' +
+      '</article>';
+  }
+  $('cards').innerHTML = html;
+}
+
+/* ============================================================
+   Render: 30-day heatmap, streak & stats
+   ============================================================ */
+function nDays(n){
+  if(lang === 'ko') return n + '일';
+  return n + (n === 1 ? ' day' : ' days');
+}
+function renderHistory(){
+  var st = stats();
+  $('streakPill').textContent = t('streakN', { n: st.current });
+
+  var now = new Date();
+  var cells = '';
+  for(var i = 29; i >= 0; i--){
+    var dt = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+    var k = dateKey(dt);
+    var c = dayChecks(k);
+    var kind = dayKind(k);
+    var n = c.filter(Boolean).length;
+    var dots = '';
+    for(var j = 0; j < 3; j++){
+      dots += '<i class="hm-d ' + (c[j] === 'normal' ? 'dn' : c[j] === 'low' ? 'dl' : 'd0') + '"></i>';
+    }
+    cells += '<button type="button" class="hm-cell ' + kind + (i === 0 ? ' today' : '') + '" data-action="inspect-day" data-date="' + k + '" aria-label="' + esc(t('hmAria', { date: fmtDate(k), n: n })) + '">' +
+      '<span class="hm-n">' + dt.getDate() + '</span><span class="hm-dots">' + dots + '</span></button>';
+  }
+  $('hmGrid').innerHTML = cells;
+
+  function statCell(label, n){
+    return '<div class="st"><small>' + esc(label) + '</small><b>' + n + '<em>' + esc(t(n === 1 ? 'unitDayOne' : 'unitDay')) + '</em></b></div>';
+  }
+  $('histStats').innerHTML =
+    statCell(t('statDone'), st.complete) +
+    statCell(t('statFull'), st.full) +
+    statCell(t('statLow'), st.low) +
+    statCell(t('statBest'), st.best);
+}
+
+/* ============================================================
+   Checking, mode recording, celebration
+   ============================================================ */
+function toggleCheck(i){
+  var k = todayKey();
+  var wasComplete = dayCount(k) === 3;
+  var d = ensureDay(k);
+  if(d.c[i]) d.c[i] = null;
+  else d.c[i] = state.mode;
+  cleanupDay(k);
+  save();
+  var nowComplete = dayCount(k) === 3;
+  renderAll();
+  if(nowComplete && !wasComplete) openCelebrate(k);
+}
+function daySet(k, i, mode){
+  if(!k || (mode !== 'normal' && mode !== 'low')) return;
+  var d = ensureDay(k);
+  if(d.c[i] === mode) d.c[i] = null;
+  else d.c[i] = mode;
+  cleanupDay(k);
+  save();
+  renderAll();
+}
+function openCelebrate(k){
+  var c = dayChecks(k);
+  var lowN = c.filter(function(m){ return m === 'low'; }).length;
+  var st = stats();
+  $('celBadges').innerHTML = lowN
+    ? '<span class="cel-badge stone">' + esc(t('celBadgeLowN', { n: lowN })) + '</span>'
+    : '<span class="cel-badge">' + esc(t('celBadgeAllNormal')) + '</span>';
+  $('celTitle').textContent = t('celTitle');
+  $('celBody').textContent = t(lowN ? 'celBodyLow' : 'celBodyFull');
+  $('celStats').innerHTML = [
+    [t('celStatStreak'), st.current],
+    [t('celStatDone'), st.complete],
+    [t('celStatBest'), st.best]
+  ].map(function(p){
+    return '<div class="cel-stat"><small>' + esc(p[0]) + '</small><b>' + esc(nDays(p[1])) + '</b></div>';
+  }).join('');
+  openModal('celebrateModal');
+  fireConfetti($('confettiLayer'));
+  var cb = $('celClose');
+  if(cb) try{ cb.focus(); }catch(e){}
+}
+function fireConfetti(layer){
+  if(!layer) return;
+  try{ if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return; }catch(e){}
+  var cols = ['#587B60', '#7EA383', '#A9CDA9', '#C9B48F', '#EFE9D8', '#3C5C45', '#9BBE9C', '#D9C8A8'];
+  var html = '';
+  for(var i = 0; i < 44; i++){
+    var size = (6 + Math.random() * 7).toFixed(1);
+    var h = Math.random() < 0.35 ? (size * 1.9).toFixed(1) : size;
+    var dx = (Math.random() * 170 - 85).toFixed(0);
+    var rot = (Math.random() * 900 - 450).toFixed(0);
+    var delay = (Math.random() * 0.55).toFixed(2);
+    var dur = (2.4 + Math.random() * 1.7).toFixed(2);
+    var radius = Math.random() < 0.4 ? '50%' : '2px';
+    html += '<i class="confetti-piece" style="left:' + (Math.random() * 100).toFixed(1) + '%;width:' + size + 'px;height:' + h + 'px;background:' + cols[i % cols.length] + ';border-radius:' + radius + ';--dx:' + dx + 'px;--rot:' + rot + 'deg;animation-delay:' + delay + 's;animation-duration:' + dur + 's"></i>';
+  }
+  layer.innerHTML = html;
+}
+
+/* ============================================================
+   Modals & drawer plumbing
+   ============================================================ */
+function anyOverlayOpen(){
+  return !!document.querySelector('.modal-back.open, .drawer-back.open');
+}
+function openModal(id){
+  var m = $(id);
+  if(!m) return;
+  m.classList.add('open');
+  m.setAttribute('aria-hidden', 'false');
+  document.body.classList.add('locked');
+}
+function closeModal(id){
+  var m = $(id);
+  if(!m) return;
+  m.classList.remove('open');
+  m.setAttribute('aria-hidden', 'true');
+  if(id === 'celebrateModal'){ var ly = $('confettiLayer'); if(ly) ly.innerHTML = ''; }
+  if(!anyOverlayOpen()) document.body.classList.remove('locked');
+}
+
+/* ============================================================
+   Day inspector
+   ============================================================ */
+function openDay(key){
+  ui.dayDate = key;
+  renderDayModal();
+  openModal('dayModal');
+}
+function renderDayModal(){
+  var k = ui.dayDate;
+  if(!k) return;
+  var c = dayChecks(k), kind = dayKind(k), n = c.filter(Boolean).length;
+  $('dmTitle').textContent = fmtDate(k);
+  var badge = kind === 'full' ? t('diBadgeFull')
+    : kind === 'low' ? t('diBadgeLow')
+    : kind === 'part' ? t('diBadgePart', { n: n })
+    : t('diBadgeNone');
+  var bEl = $('dmBadge');
+  bEl.textContent = badge;
+  bEl.className = 'dm-badge ' + kind;
+  var rows = '';
+  for(var i = 0; i < 3; i++){
+    var hb = resolveHabit(i);
+    rows += '<div class="di-row">' +
+      '<span class="di-ico" aria-hidden="true">' + (hb.icon ? esc(hb.icon) : (i + 1)) + '</span>' +
+      '<div class="di-txt"><b>' + esc(hb.title) + '</b><small>' + esc(t('diTargets', { n: hb.normal, l: hb.low })) + '</small></div>' +
+      '<div class="di-m">' +
+        '<button type="button" class="di-btn' + (c[i] === 'normal' ? ' on normal' : '') + '" data-action="day-set" data-i="' + i + '" data-mode="normal" aria-pressed="' + (c[i] === 'normal') + '">' + esc(t('diNormal')) + '</button>' +
+        '<button type="button" class="di-btn' + (c[i] === 'low' ? ' on low' : '') + '" data-action="day-set" data-i="' + i + '" data-mode="low" aria-pressed="' + (c[i] === 'low') + '">' + esc(t('diLow')) + '</button>' +
+      '</div></div>';
+  }
+  $('dmRows').innerHTML = rows;
+  $('dmHint').textContent = t('diHint');
+}
+
+/* ============================================================
+   Habit editor
+   ============================================================ */
+function buildEmojiPicks(){
+  var box = $('emojiPicks');
+  if(!box) return;
+  box.innerHTML = EMOJI_PICKS.map(function(e){
+    return '<button type="button" class="ep" data-action="pick-emoji" data-e="' + esc(e) + '" aria-label="' + esc(e) + '">' + esc(e) + '</button>';
+  }).join('');
+}
+function openEdit(i){
+  ui.editIndex = i;
+  var h = rawHabit(i);
+  $('edIcon').value = h.icon;
+  $('edName').value = h.title;
+  $('edNormal').value = h.normal;
+  $('edLow').value = h.low;
+  $('edNote').value = h.note;
+  $('edHeading').textContent = t(['edOrd1', 'edOrd2', 'edOrd3'][i] || 'edOrd1');
+  openModal('editModal');
+  var nm = $('edName');
+  if(nm) try{ nm.focus(); }catch(e){}
+}
+function saveEdit(){
+  var i = ui.editIndex;
+  if(i == null) return;
+  var title = $('edName').value.replace(/\s+/g, ' ').trim();
+  if(!title){ toast(t('edReqTitle')); try{ $('edName').focus(); }catch(e){} return; }
+  var normal = $('edNormal').value.replace(/\s+/g, ' ').trim() || title;
+  var low = $('edLow').value.replace(/\s+/g, ' ').trim();
+  state.habits[i] = {
+    tpl: null,
+    icon: cleanEmoji($('edIcon').value),
+    title: title.slice(0, 40),
+    normal: normal.slice(0, 60),
+    low: low.slice(0, 60),
+    note: $('edNote').value.replace(/\s+/g, ' ').trim().slice(0, 80)
+  };
+  save();
+  closeModal('editModal');
+  renderAll();
+  toast(t('edSaved'));
+}
+
+/* ============================================================
+   Template gallery
+   ============================================================ */
+function openGallery(){
+  renderGallery();
+  openModal('galModal');
+}
+function renderGallery(){
+  var html = '';
+  TEMPLATE_ORDER.forEach(function(id){
+    var tpl = TEMPLATES[id];
+    var items = tpl.items[lang];
+    var name = t(tpl.nameKey);
+    var using = state.habits.every(function(h){ return h.tpl === id; });
+    html += '<div class="gal-item' + (using ? ' using' : '') + '" data-tpl="' + id + '">' +
+      '<div class="gal-head"><b>' + esc(name) + '</b>' + (using ? '<span class="gal-using">' + esc(t('galUsing')) + '</span>' : '') + '</div>' +
+      '<ul class="gal-prev">' + items.map(function(it){
+        return '<li><b>' + (it.icon ? esc(it.icon) + ' ' : '') + esc(it.title) + '</b><small>' + esc(it.normal) + ' → ' + esc(it.low || it.normal) + '</small></li>';
+      }).join('') + '</ul>' +
+      '<button type="button" class="btn ' + (using ? 'ghost' : 'primary') + ' sm gal-apply" data-action="apply-tpl" data-tpl="' + id + '">' + esc(t('galApply')) + '</button>' +
+    '</div>';
+  });
+  $('galList').innerHTML = html;
+}
+function applyTpl(id){
+  if(!TEMPLATES[id]) return;
+  state.habits = [{ tpl: id }, { tpl: id }, { tpl: id }];
+  save();
+  closeModal('galModal');
+  renderAll();
+  toast(t('galApplied', { name: t(TEMPLATES[id].nameKey) }));
+}
+
+/* ============================================================
+   Settings drawer
+   ============================================================ */
+function renderDrawer(){
+  var html = '';
+  for(var i = 0; i < 3; i++){
+    var hb = resolveHabit(i);
+    html += '<button type="button" class="drawer-habit" data-action="edit" data-i="' + i + '" aria-label="' + esc(t('editAria', { title: hb.title })) + '">' +
+      '<span class="dh-ico" aria-hidden="true">' + (hb.icon ? esc(hb.icon) : (i + 1)) + '</span>' +
+      '<span class="dh-txt"><b>' + esc(hb.title) + '</b><small>' + esc(hb.normal) + ' → ' + esc(hb.low) + '</small></span>' +
+      '<span class="darrow" aria-hidden="true">✎</span></button>';
+  }
+  $('drawerHabits').innerHTML = html;
+}
+function openDrawer(){
+  renderDrawer();
+  disarmReset();
+  var d = $('drawerBack');
+  d.classList.add('open');
+  d.setAttribute('aria-hidden', 'false');
+  document.body.classList.add('locked');
+}
+function closeDrawer(){
+  var d = $('drawerBack');
+  d.classList.remove('open');
+  d.setAttribute('aria-hidden', 'true');
+  disarmReset();
+  if(!anyOverlayOpen()) document.body.classList.remove('locked');
+}
+function armReset(){
+  var b = $('resetBtn');
+  if(b.dataset.armed === '1'){ doReset(); return; }
+  b.dataset.armed = '1';
+  b.classList.add('armed');
+  $('resetLabel').textContent = t('setResetArmed');
+  clearTimeout(resetArmT);
+  resetArmT = setTimeout(disarmReset, 4200);
+}
+function disarmReset(){
+  clearTimeout(resetArmT);
+  var b = $('resetBtn');
+  if(!b) return;
+  b.dataset.armed = '';
+  b.classList.remove('armed');
+  var lbl = $('resetLabel');
+  if(lbl) lbl.textContent = t('setReset');
+}
+function doReset(){
+  disarmReset();
+  state.days = {};
+  save();
+  closeDrawer();
+  renderAll();
+  toast(t('toastReset'));
+}
+
+/* ---------- export / import ---------- */
+function doExport(){
+  try{
+    var now = new Date();
+    var payload = {
+      app: 'today-three',
+      version: 1,
+      exportedAt: now.toISOString(),
+      habits: state.habits,
+      days: state.days,
+      mode: state.mode,
+      lang: state.lang,
+      theme: state.theme
+    };
+    var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'today-three-backup-' + dateKey(now) + '.json';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 1500);
+    toast(t('toastExported'));
+  }catch(e){
+    toast(t('toastExportErr'));
+  }
+}
+function doImportFile(file){
+  var rd = new FileReader();
+  rd.onload = function(){
+    try{
+      var o = JSON.parse(String(rd.result));
+      if(o && o.state && typeof o.state === 'object') o = o.state;
+      if(!o || typeof o !== 'object' || !Array.isArray(o.habits) || o.habits.length !== 3 || !o.days || typeof o.days !== 'object') throw new Error('bad');
+      var keep = { lang: state.lang, theme: state.theme, mode: state.mode };
+      state = normalize(o);
+      state.lang = keep.lang; state.theme = keep.theme; state.mode = keep.mode;
+      save();
+      closeDrawer();
+      applyLang();
+      applyTheme();
+      renderAll();
+      toast(t('toastImported'));
+    }catch(err){
+      toast(t('toastImportErr'));
+    }
+  };
+  rd.onerror = function(){ toast(t('toastImportErr')); };
+  rd.readAsText(file);
+}
+
+/* ---------- toast ---------- */
+function toast(msg){
+  var el = $('toast');
+  if(!el) return;
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastT);
+  toastT = setTimeout(function(){
+    el.classList.remove('show');
+    setTimeout(function(){ if(!el.classList.contains('show')) el.textContent = ''; }, 300);
+  }, 2400);
+}
+
+/* ============================================================
+   Render everything
+   ============================================================ */
+function renderAll(){
+  renderDate();
+  renderMode();
+  renderBanner();
+  renderCards();
+  renderHistory();
+  if($('drawerBack').classList.contains('open')) renderDrawer();
+  if($('galModal').classList.contains('open')) renderGallery();
+  if($('dayModal').classList.contains('open')) renderDayModal();
+}
+
+/* ============================================================
+   Event wiring (delegation)
+   ============================================================ */
+document.addEventListener('click', function(e){
+  var el = e.target;
+  var actEl = el && el.closest ? el.closest('[data-action]') : null;
+  if(!actEl){
+    if(el && el.classList && el.classList.contains('modal-back')) closeModal(el.id);
+    else if(el && el.id === 'drawerBack') closeDrawer();
+    return;
+  }
+  var act = actEl.getAttribute('data-action');
+  switch(act){
+    case 'theme':
+      state.theme = (effectiveTheme() === 'dark') ? 'light' : 'dark';
+      save();
+      applyTheme();
+      break;
+    case 'toggle-lang': toggleLang(); break;
+    case 'open-drawer': openDrawer(); break;
+    case 'close-drawer': closeDrawer(); break;
+    case 'mode': setMode(actEl.getAttribute('data-mode')); break;
+    case 'check': toggleCheck(parseInt(actEl.getAttribute('data-i'), 10) || 0); break;
+    case 'edit': {
+      var ei = parseInt(actEl.getAttribute('data-i'), 10) || 0;
+      if($('drawerBack').classList.contains('open')) closeDrawer();
+      openEdit(ei);
+      break;
+    }
+    case 'close-edit': closeModal('editModal'); break;
+    case 'open-gallery': closeModal('editModal'); openGallery(); break;
+    case 'open-gallery-drawer': closeDrawer(); openGallery(); break;
+    case 'close-gallery': closeModal('galModal'); break;
+    case 'apply-tpl': applyTpl(actEl.getAttribute('data-tpl')); break;
+    case 'pick-emoji': $('edIcon').value = actEl.getAttribute('data-e') || ''; break;
+    case 'inspect-day': openDay(actEl.getAttribute('data-date')); break;
+    case 'close-day': closeModal('dayModal'); break;
+    case 'day-set': daySet(ui.dayDate, parseInt(actEl.getAttribute('data-i'), 10) || 0, actEl.getAttribute('data-mode')); break;
+    case 'close-celebrate': closeModal('celebrateModal'); break;
+    case 'export': doExport(); break;
+    case 'import': { var f = $('importFile'); if(f) f.click(); break; }
+    case 'reset': armReset(); break;
+  }
+});
+
+document.addEventListener('change', function(e){
+  if(e.target && e.target.id === 'importFile'){
+    if(e.target.files && e.target.files[0]) doImportFile(e.target.files[0]);
+    e.target.value = '';
+  }
+});
+
+document.addEventListener('keydown', function(e){
+  if(e.key !== 'Escape') return;
+  var order = ['celebrateModal', 'galModal', 'editModal', 'dayModal'];
+  for(var i = 0; i < order.length; i++){
+    if($(order[i]).classList.contains('open')){ closeModal(order[i]); return; }
+  }
+  if($('drawerBack').classList.contains('open')) closeDrawer();
+});
+
+document.addEventListener('visibilitychange', function(){
+  if(document.hidden) return;
+  var k = todayKey();
+  if(ui.lastDay && ui.lastDay !== k){ ui.lastDay = k; renderAll(); }
+});
+
+/* ============================================================
+   Init
+   ============================================================ */
+function init(){
+  state = loadState();
+  ui.lastDay = todayKey();
+  applyLang();
+  applyTheme();
+  renderAll();
+  buildEmojiPicks();
+
+  var form = $('editForm');
+  if(form) form.addEventListener('submit', function(e){ e.preventDefault(); saveEdit(); });
+
+  if('serviceWorker' in navigator){
+    window.addEventListener('load', function(){
+      navigator.serviceWorker.register('./sw.js').catch(function(){});
+    });
+  }
+}
+
+init();
+
+// tiny read-only surface for automated checks (no UI use)
+window.__todaythree = {
+  t: t,
+  dict: I18N,
+  templates: TEMPLATES,
+  getLang: function(){ return lang; },
+  getState: function(){ return state; },
+  stats: stats,
+  dayKind: dayKind,
+  dayChecks: dayChecks,
+  todayKey: todayKey,
+  dateKey: dateKey,
+  resolveHabit: resolveHabit
+};
+
+})();
+</script>
+</body>
+</html>
